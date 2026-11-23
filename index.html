@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="简单、清晰的会议室预约应用">
+    <title>Roomly · 会议室预约</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Roomly 首页">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <span>ROOMLY</span>
+        </a>
+        <div class="topbar-meta">
+          <span class="api-status" data-testid="api-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="api-status-text">正在连接服务</span>
+          </span>
+          <span class="today" id="today-label"></span>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow">SPACE, READY WHEN YOU ARE</p>
+            <h1 id="page-title">找一间刚刚好的<br><em>会议室。</em></h1>
+            <p class="hero-description">查看实时空闲状态，选择合适空间，让下一场讨论准时开始。</p>
+          </div>
+          <div class="hero-card" aria-label="今日概览">
+            <div>
+              <span class="metric-label">今日预约</span>
+              <strong id="reservation-count">0</strong>
+            </div>
+            <div class="metric-divider"></div>
+            <div>
+              <span class="metric-label">可选空间</span>
+              <strong id="available-count">—</strong>
+            </div>
+            <div class="hero-pattern" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <section class="workspace" aria-label="会议室查询与预约">
+          <div class="main-column">
+            <form class="slot-filter" id="slot-filter">
+              <div class="field field-date">
+                <label for="booking-date">日期</label>
+                <input id="booking-date" data-testid="date-input" name="date" type="date" required>
+              </div>
+              <div class="field">
+                <label for="start-time">开始</label>
+                <input id="start-time" data-testid="start-time" name="startTime" type="time" value="09:00" required>
+              </div>
+              <div class="field">
+                <label for="end-time">结束</label>
+                <input id="end-time" data-testid="end-time" name="endTime" type="time" value="10:00" required>
+              </div>
+              <button class="button button-dark filter-button" data-testid="refresh-rooms" type="submit">
+                查询空闲会议室
+              </button>
+            </form>
+
+            <div class="section-heading">
+              <div>
+                <p class="section-kicker">AVAILABLE ROOMS</p>
+                <h2>选择空间</h2>
+              </div>
+              <p id="slot-summary">载入中…</p>
+            </div>
+
+            <div class="room-grid" id="room-grid" aria-live="polite">
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+            </div>
+          </div>
+
+          <aside class="booking-panel" aria-labelledby="booking-title">
+            <div class="panel-header">
+              <p class="section-kicker">YOUR BOOKING</p>
+              <h2 id="booking-title">完成预约</h2>
+            </div>
+
+            <div class="selected-room empty" id="selected-room">
+              <div class="selected-room-icon" aria-hidden="true">R</div>
+              <div>
+                <strong>还没有选择会议室</strong>
+                <span>从左侧选择一个空闲空间</span>
+              </div>
+            </div>
+
+            <form id="booking-form" data-testid="booking-form">
+              <input id="selected-room-id" type="hidden" name="roomId">
+              <div class="field panel-field">
+                <label for="meeting-title">会议主题</label>
+                <input id="meeting-title" data-testid="meeting-title" name="title" type="text" minlength="2" maxlength="60" placeholder="例如：产品方案评审" required>
+              </div>
+              <div class="field panel-field">
+                <label for="organizer">预约人</label>
+                <input id="organizer" data-testid="organizer" name="organizer" type="text" minlength="2" maxlength="30" placeholder="请输入姓名" required>
+              </div>
+              <button class="button button-coral submit-button" data-testid="submit-booking" type="submit" disabled>
+                确认预约
+              </button>
+            </form>
+
+            <div class="panel-note">
+              <span aria-hidden="true">✓</span>
+              <p>预约提交后会立即锁定该时段，重复或冲突预约将被自动拦截。</p>
+            </div>
+          </aside>
+        </section>
+
+        <section class="schedule" aria-labelledby="schedule-title">
+          <div class="section-heading schedule-heading">
+            <div>
+              <p class="section-kicker">DAILY SCHEDULE</p>
+              <h2 id="schedule-title">当日预约</h2>
+            </div>
+            <p id="schedule-date"></p>
+          </div>
+          <div class="reservation-list" id="reservation-list" data-testid="reservation-list" aria-live="polite"></div>
+        </section>
+      </main>
+
+      <footer>
+        <span>ROOMLY / LOOPFORGE DEMO</span>
+        <span>让空间回归协作本身</span>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" data-testid="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/assets/app.js"></script>
+  </body>
+</html>
