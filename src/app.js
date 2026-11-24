@@ -18,12 +18,21 @@ const elements = {
   organizer: document.querySelector("#organizer"),
   scheduleDate: document.querySelector("#schedule-date"),
   reservationList: document.querySelector("#reservation-list"),
+  cancelDialog: document.querySelector("#cancel-dialog"),
+  cancelDialogTitleValue: document.querySelector("#cancel-dialog-title-value"),
+  cancelDialogRoomValue: document.querySelector("#cancel-dialog-room-value"),
+  cancelDialogTimeValue: document.querySelector("#cancel-dialog-time-value"),
+  cancelError: document.querySelector("#cancel-error"),
+  dismissCancel: document.querySelector("#dismiss-cancel"),
+  confirmCancel: document.querySelector("#confirm-cancel"),
   toast: document.querySelector("#toast")
 };
 
 const state = {
   rooms: [],
+  reservations: [],
   selectedRoomId: null,
+  deletingReservationId: null,
   toastTimer: null
 };
 
@@ -170,9 +179,57 @@ function renderReservations(reservations) {
         <h3>${escapeHtml(reservation.title)}</h3>
         <p>${escapeHtml(reservation.roomName)} · ${escapeHtml(reservation.organizer)}</p>
       </div>
-      <span class="reservation-state">已确认</span>
+      <div class="reservation-actions">
+        <span class="reservation-state">已确认</span>
+        <button
+          class="reservation-cancel"
+          type="button"
+          data-reservation-id="${escapeHtml(reservation.id)}"
+          data-testid="cancel-${escapeHtml(reservation.id)}"
+          aria-label="取消预约：${escapeHtml(reservation.title)}，${escapeHtml(reservation.roomName)}，${escapeHtml(reservation.startTime)} 至 ${escapeHtml(reservation.endTime)}"
+        >
+          取消预约
+        </button>
+      </div>
     </article>
   `).join("");
+}
+
+function getReservationCancelButton(reservationId) {
+  return Array.from(elements.reservationList.querySelectorAll("[data-reservation-id]"))
+    .find((button) => button.dataset.reservationId === reservationId) ?? null;
+}
+
+function closeCancelDialog() {
+  if (state.deletingReservationId) return;
+  if (typeof elements.cancelDialog.close === "function") {
+    elements.cancelDialog.close();
+    return;
+  }
+  elements.cancelDialog.removeAttribute("open");
+}
+
+function openCancelDialog(reservationId) {
+  if (state.deletingReservationId) return;
+
+  const reservation = state.reservations.find((candidate) => candidate.id === reservationId);
+  if (!reservation) return;
+
+  elements.cancelDialogTitleValue.textContent = reservation.title;
+  elements.cancelDialogRoomValue.textContent = reservation.roomName;
+  elements.cancelDialogTimeValue.textContent = `${reservation.startTime}–${reservation.endTime}`;
+  elements.confirmCancel.dataset.reservationId = reservation.id;
+  elements.confirmCancel.disabled = false;
+  elements.confirmCancel.textContent = "确认取消";
+  elements.dismissCancel.disabled = false;
+  elements.cancelError.textContent = "";
+  elements.cancelError.hidden = true;
+
+  if (typeof elements.cancelDialog.showModal === "function") {
+    elements.cancelDialog.showModal();
+    return;
+  }
+  elements.cancelDialog.setAttribute("open", "");
 }
 
 async function loadDashboard() {
@@ -193,6 +250,7 @@ async function loadDashboard() {
       api(`/api/reservations?date=${encodeURIComponent(date)}`)
     ]);
     state.rooms = roomsBody.rooms;
+    state.reservations = reservationsBody.reservations;
     const available = state.rooms.filter((room) => room.available).length;
     elements.availableCount.textContent = String(available);
     elements.slotSummary.textContent = `${formatLongDate(date)} · ${startTime}–${endTime} · ${available} 间可用`;
@@ -244,6 +302,61 @@ elements.bookingForm.addEventListener("submit", async (event) => {
     elements.submitBooking.disabled = false;
   } finally {
     elements.submitBooking.textContent = "确认预约";
+  }
+});
+
+elements.reservationList.addEventListener("click", (event) => {
+  const button = event.target.closest?.("[data-reservation-id]");
+  if (!button) return;
+  openCancelDialog(button.dataset.reservationId);
+});
+
+elements.dismissCancel.addEventListener("click", closeCancelDialog);
+
+elements.cancelDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeCancelDialog();
+});
+
+elements.cancelDialog.addEventListener("click", (event) => {
+  if (event.target === elements.cancelDialog) {
+    closeCancelDialog();
+  }
+});
+
+elements.confirmCancel.addEventListener("click", async () => {
+  const reservationId = elements.confirmCancel.dataset.reservationId;
+  if (!reservationId || state.deletingReservationId) return;
+
+  const rowButton = getReservationCancelButton(reservationId);
+  state.deletingReservationId = reservationId;
+  elements.confirmCancel.disabled = true;
+  elements.dismissCancel.disabled = true;
+  elements.confirmCancel.textContent = "正在取消…";
+  elements.cancelDialog.setAttribute("aria-busy", "true");
+  elements.cancelError.textContent = "";
+  elements.cancelError.hidden = true;
+  if (rowButton) rowButton.disabled = true;
+
+  try {
+    await api(`/api/reservations/${encodeURIComponent(reservationId)}`, { method: "DELETE" });
+    state.deletingReservationId = null;
+    closeCancelDialog();
+    delete elements.confirmCancel.dataset.reservationId;
+    showToast("预约已取消，会议室和时段已恢复可预约", "success");
+    await loadDashboard();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "取消失败，请稍后重试";
+    elements.cancelError.textContent = message;
+    elements.cancelError.hidden = false;
+    showToast(message, "error");
+  } finally {
+    state.deletingReservationId = null;
+    elements.confirmCancel.disabled = false;
+    elements.confirmCancel.textContent = "确认取消";
+    elements.dismissCancel.disabled = false;
+    elements.cancelDialog.removeAttribute("aria-busy");
+    if (rowButton) rowButton.disabled = false;
   }
 });
 

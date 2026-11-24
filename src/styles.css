@@ -632,6 +632,137 @@ button:disabled {
   font-weight: 800;
 }
 
+.reservation-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.reservation-cancel {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--coral-dark);
+  background: var(--white);
+  font-size: 0.78rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.reservation-cancel:hover:not(:disabled) {
+  color: var(--white);
+  border-color: var(--coral-dark);
+  background: var(--coral-dark);
+}
+
+.reservation-cancel:disabled,
+.cancel-dialog button:disabled {
+  opacity: 0.45;
+}
+
+.reservation-cancel:focus-visible,
+.cancel-dialog button:focus-visible {
+  outline: 2px solid var(--mint-dark);
+  outline-offset: 2px;
+}
+
+.cancel-dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 24px 8px 24px 24px;
+  color: var(--ink);
+  background: var(--white);
+  box-shadow: 0 30px 80px rgba(23, 33, 33, 0.26);
+}
+
+.cancel-dialog::backdrop {
+  background: rgba(23, 33, 33, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.cancel-dialog-panel {
+  padding: 30px;
+}
+
+.cancel-dialog h2 {
+  margin: 0;
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 1.8rem;
+  font-weight: 500;
+}
+
+.cancel-dialog-description {
+  margin: 12px 0 22px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.cancel-dialog-detail {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #f8faf9;
+}
+
+.cancel-dialog-field {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.cancel-dialog-field dt {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.cancel-dialog-field dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.cancel-error {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--coral-dark);
+  background: rgba(255, 125, 97, 0.14);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.cancel-error[hidden] {
+  display: none;
+}
+
+.cancel-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.cancel-dialog-actions .button {
+  min-width: 120px;
+}
+
+.button-quiet {
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: #eef3f0;
+}
+
 .empty-schedule,
 .empty-state {
   padding: 42px 24px;
@@ -728,6 +859,10 @@ footer {
   .section-heading { align-items: flex-start; flex-direction: column; gap: 8px; }
   .reservation-row { grid-template-columns: 60px 20px 1fr; }
   .reservation-state { display: none; }
+  .reservation-actions { justify-content: flex-start; }
+  .cancel-dialog-panel { padding: 22px; }
+  .cancel-dialog-actions { flex-direction: column-reverse; }
+  .cancel-dialog-actions .button { width: 100%; }
   footer { flex-direction: column; justify-content: center; gap: 8px; }
 }
 
