@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="简单、清晰的会议室预约应用">
     <title>Roomly · 会议室预约</title>
-    <link rel="stylesheet" href="/assets/styles.css">
+    <link rel="stylesheet" href="./assets/styles.css">
   </head>
   <body>
     <div class="app-shell">
@@ -135,6 +135,43 @@
     </div>
 
     <div class="toast" id="toast" data-testid="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/assets/app.js"></script>
+
+    <dialog class="cancel-dialog" id="cancel-dialog" data-testid="cancel-dialog" aria-labelledby="cancel-dialog-title" aria-describedby="cancel-dialog-description">
+      <div class="cancel-dialog-panel">
+        <p class="section-kicker">CANCEL RESERVATION</p>
+        <h2 id="cancel-dialog-title">取消这场预约？</h2>
+        <p class="cancel-dialog-description" id="cancel-dialog-description">
+          请核对以下会议信息。取消后，该会议室和时段将立即恢复可预约。
+        </p>
+
+        <dl class="cancel-dialog-detail" data-testid="cancel-dialog-detail">
+          <div class="cancel-dialog-field">
+            <dt>会议主题</dt>
+            <dd id="cancel-dialog-title-value" data-testid="cancel-dialog-title-value"></dd>
+          </div>
+          <div class="cancel-dialog-field">
+            <dt>会议室</dt>
+            <dd id="cancel-dialog-room-value" data-testid="cancel-dialog-room-value"></dd>
+          </div>
+          <div class="cancel-dialog-field">
+            <dt>时段</dt>
+            <dd id="cancel-dialog-time-value" data-testid="cancel-dialog-time-value"></dd>
+          </div>
+        </dl>
+
+        <p class="cancel-error" id="cancel-error" data-testid="cancel-error" role="alert" hidden></p>
+
+        <div class="cancel-dialog-actions">
+          <button class="button button-quiet" id="dismiss-cancel" data-testid="dismiss-cancel" type="button">
+            暂不取消
+          </button>
+          <button class="button button-coral" id="confirm-cancel" data-testid="confirm-cancel" type="button">
+            确认取消
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="./assets/app.js"></script>
   </body>
 </html>
