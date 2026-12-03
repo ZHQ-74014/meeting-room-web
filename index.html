@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="简单、清晰的会议室预约应用">
     <title>Roomly · 会议室预约</title>
-    <link rel="stylesheet" href="/assets/styles.css">
+    <link rel="stylesheet" href="./assets/styles.css">
   </head>
   <body>
     <div class="app-shell">
@@ -135,6 +135,34 @@
     </div>
 
     <div class="toast" id="toast" data-testid="toast" role="status" aria-live="polite"></div>
-    <script type="module" src="/assets/app.js"></script>
+
+    <dialog class="cancel-dialog" id="cancel-dialog" data-testid="cancel-dialog" aria-labelledby="cancel-dialog-heading">
+      <div class="cancel-dialog-body">
+        <p class="section-kicker">CANCEL BOOKING</p>
+        <h2 id="cancel-dialog-heading">取消这条预约？</h2>
+        <p class="cancel-dialog-hint">取消后该会议室与时段会立即重新开放。</p>
+        <dl class="cancel-dialog-meta">
+          <div>
+            <dt>会议主题</dt>
+            <dd id="cancel-dialog-meeting-title" data-testid="cancel-dialog-meeting-title"></dd>
+          </div>
+          <div>
+            <dt>会议室</dt>
+            <dd id="cancel-dialog-room" data-testid="cancel-dialog-room"></dd>
+          </div>
+          <div>
+            <dt>时段</dt>
+            <dd id="cancel-dialog-slot" data-testid="cancel-dialog-slot"></dd>
+          </div>
+        </dl>
+        <p class="cancel-dialog-error" id="cancel-dialog-error" data-testid="cancel-dialog-error" role="alert" hidden></p>
+        <div class="cancel-dialog-actions">
+          <button class="button button-ghost" id="cancel-dialog-close" data-testid="cancel-dialog-close" type="button">关闭</button>
+          <button class="button button-coral" id="cancel-dialog-confirm" data-testid="cancel-dialog-confirm" type="button">确认取消</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="./assets/app.js"></script>
   </body>
 </html>

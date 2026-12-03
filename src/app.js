@@ -18,12 +18,22 @@ const elements = {
   organizer: document.querySelector("#organizer"),
   scheduleDate: document.querySelector("#schedule-date"),
   reservationList: document.querySelector("#reservation-list"),
-  toast: document.querySelector("#toast")
+  toast: document.querySelector("#toast"),
+  cancelDialog: document.querySelector("#cancel-dialog"),
+  cancelDialogMeetingTitle: document.querySelector("#cancel-dialog-meeting-title"),
+  cancelDialogRoom: document.querySelector("#cancel-dialog-room"),
+  cancelDialogSlot: document.querySelector("#cancel-dialog-slot"),
+  cancelDialogError: document.querySelector("#cancel-dialog-error"),
+  cancelDialogClose: document.querySelector("#cancel-dialog-close"),
+  cancelDialogConfirm: document.querySelector("#cancel-dialog-confirm")
 };
 
 const state = {
   rooms: [],
+  reservations: [],
   selectedRoomId: null,
+  pendingReservation: null,
+  canceling: false,
   toastTimer: null
 };
 
@@ -149,6 +159,7 @@ function clearSelection() {
 }
 
 function renderReservations(reservations) {
+  state.reservations = reservations;
   elements.reservationCount.textContent = String(reservations.length);
   elements.scheduleDate.textContent = formatLongDate(elements.bookingDate.value);
 
@@ -171,8 +182,79 @@ function renderReservations(reservations) {
         <p>${escapeHtml(reservation.roomName)} · ${escapeHtml(reservation.organizer)}</p>
       </div>
       <span class="reservation-state">已确认</span>
+      <button
+        class="reservation-cancel"
+        type="button"
+        data-testid="cancel-${escapeHtml(reservation.id)}"
+        data-reservation-id="${escapeHtml(reservation.id)}"
+        aria-label="取消预约：${escapeHtml(reservation.title)}"
+      >取消预约</button>
     </article>
   `).join("");
+}
+
+function findReservationRowButton(reservationId) {
+  return Array.from(elements.reservationList.querySelectorAll(".reservation-cancel"))
+    .find((button) => button.dataset.reservationId === reservationId) ?? null;
+}
+
+function resetCancelDialog() {
+  state.pendingReservation = null;
+  elements.cancelDialogMeetingTitle.textContent = "";
+  elements.cancelDialogRoom.textContent = "";
+  elements.cancelDialogSlot.textContent = "";
+  elements.cancelDialogError.textContent = "";
+  elements.cancelDialogError.hidden = true;
+  elements.cancelDialogConfirm.disabled = false;
+  elements.cancelDialogConfirm.textContent = "确认取消";
+}
+
+function openCancelDialog(reservation) {
+  state.pendingReservation = reservation;
+  elements.cancelDialogMeetingTitle.textContent = reservation.title;
+  elements.cancelDialogRoom.textContent = reservation.roomName;
+  elements.cancelDialogSlot.textContent =
+    `${reservation.date} ${reservation.startTime}–${reservation.endTime}`;
+  elements.cancelDialogError.textContent = "";
+  elements.cancelDialogError.hidden = true;
+  elements.cancelDialog.showModal();
+  elements.cancelDialogConfirm.focus();
+}
+
+async function confirmCancelReservation() {
+  const reservation = state.pendingReservation;
+  if (!reservation || state.canceling) return;
+
+  state.canceling = true;
+  const rowButton = findReservationRowButton(reservation.id);
+  const rowButtonLabel = rowButton ? rowButton.textContent : null;
+
+  if (rowButton) {
+    rowButton.disabled = true;
+    rowButton.textContent = "取消中…";
+  }
+  elements.cancelDialogConfirm.disabled = true;
+  elements.cancelDialogConfirm.textContent = "取消中…";
+
+  try {
+    await api(`/api/reservations/${encodeURIComponent(reservation.id)}`, { method: "DELETE" });
+    resetCancelDialog();
+    elements.cancelDialog.close();
+    showToast("预约已取消，会议室重新可预约");
+    await loadDashboard();
+  } catch (error) {
+    elements.cancelDialogError.textContent = error.message;
+    elements.cancelDialogError.hidden = false;
+    showToast(error.message, "error");
+  } finally {
+    state.canceling = false;
+    elements.cancelDialogConfirm.disabled = false;
+    elements.cancelDialogConfirm.textContent = "确认取消";
+    if (rowButton?.isConnected) {
+      rowButton.disabled = false;
+      rowButton.textContent = rowButtonLabel;
+    }
+  }
 }
 
 async function loadDashboard() {
@@ -214,6 +296,32 @@ elements.slotFilter.addEventListener("submit", (event) => {
 });
 
 elements.bookingDate.addEventListener("change", loadDashboard);
+
+elements.reservationList.addEventListener("click", (event) => {
+  const button = event.target.closest(".reservation-cancel");
+  if (!button) return;
+  const reservation = state.reservations.find(
+    (candidate) => candidate.id === button.dataset.reservationId
+  );
+  if (!reservation) return;
+  openCancelDialog(reservation);
+});
+
+elements.cancelDialogClose.addEventListener("click", () => {
+  elements.cancelDialog.close();
+});
+
+elements.cancelDialog.addEventListener("cancel", (event) => {
+  if (state.canceling) {
+    event.preventDefault();
+  }
+});
+
+elements.cancelDialog.addEventListener("close", () => {
+  resetCancelDialog();
+});
+
+elements.cancelDialogConfirm.addEventListener("click", confirmCancelReservation);
 
 elements.bookingForm.addEventListener("submit", async (event) => {
   event.preventDefault();
